@@ -1,19 +1,35 @@
-# ShackPi — Mobile Ham Radio Digital Hub
+# 📻 ShackPi — Mobile Ham Radio Digital Hub & Rig Control
 
-All-in-one headless digital mode & rig-control dashboard built for Raspberry Pi Zero 2 W, Pi 4, and Pi 5.
+Turn a **\$15 Raspberry Pi Zero 2 W** (or Pi 4 / Pi 5) and a single USB cable into a complete, iPhone-friendly digital mode station and rig-control server—**no monitor, keyboard, or VNC app required.**
 
-## Features
-- **Mobile Rig Control (`:5000`):** Live VFO readout, direct QSY, VFO step buttons, and HF/VHF band presets via Hamlib `rigctld`.
-- **HF Winlink + ARDOP (`:8080` / `:8514`):** Pre-wired Pat Winlink web inbox + `ardopcf` modem with automatic CAT/PTT control.
-- **300-Baud HF Packet & APRS IGate (`direwolf`):** Live packet monitor console embedded directly in the web dashboard.
-- **Browser-Based WSJT-X & Fldigi + Flmsg (`:6080`):** One-tap launch into a lightweight virtual desktop streamed straight to Safari/Chrome via noVNC.
+Control your transceiver, send/receive HF Winlink email & Radiograms, monitor 300-baud HF APRS packets, and run WSJT-X (FT8) or Fldigi + Flmsg directly from **Safari or Chrome on your phone, tablet, or laptop.**
 
-## Quick Install (Raspberry Pi OS 64-bit Lite)
-1. Connect your transceiver's USB CAT/Audio cable to the Raspberry Pi.
+💖 **Support Development & Updates:** [Sponsor @KO4TRB on GitHub](https://github.com)
+
+---
+
+## 🔥 Features
+
+* **📱 Built for Mobile Browsers (`:5000`):** Fast, dark-mode touch dashboard designed for your iPhone or iPad. Check live VFO frequency/mode, tap band presets (`80m/40m/20m Winlink`, `30m APRS`, `FT8`), step the VFO, or QSY directly.
+* **✉️ Full HF Winlink + ARDOP (`:8080` / `:8514`):** Pre-configured Pat Winlink web inbox + `ardopcf` soundcard modem with automatic CAT frequency/mode switching, PTT control, and live audio waterfall.
+* **📡 300-Baud HF Packet & APRS IGate (`Direwolf`):** Built-in live scrolling packet decoder console right on your dashboard, with optional APRS-IS IGate forwarding and automatic soundcard conflict protection.
+* **🖥️ Browser-Based WSJT-X (FT8) & Fldigi + Flmsg (`:6080`):** Launch full desktop WSJT-X or Fldigi + Flmsg inside a lightweight virtual display streamed straight to your phone or laptop browser via noVNC—plus a one-tap **Stop GUI Apps** button to reclaim RAM instantly.
+* **⚡ Tuned for Pi Zero 2 W Stability:** Automatically configures `dwc2` USB host mode, 32 kHz low-bandwidth ALSA audio profiles (eliminating USB 1.1 hub collisions on Icom radios), 1 GB swap, and Wi-Fi power-save lock.
+
+---
+
+## 🚀 Quick Install (Raspberry Pi OS 64-bit Lite)
+
+1. Flash a fresh **Raspberry Pi OS 64-bit Lite** microSD card and plug in your transceiver's USB CAT/Audio cable.
 2. Clone this repository and run the interactive installer:
    ```bash
-   git clone <YOUR_PRIVATE_REPO_URL>
-   cd shackpi-release
+   git clone https://github.com
+   cd shackpi
    ./install.sh
    ```
-3. Open `http://<your-pi-hostname>.local:5000` on your phone or browser.
+3. Follow the prompts for your **Callsign, Grid Square, Winlink Password, APRS Passcode, and Radio Model**, then open `http://shackpi.local:5000` on your phone or browser!
+
+---
+
+## 73 de KO4TRB
+Questions, radio profiles, or feature requests? Open an issue or support the project via [GitHub Sponsors](https://github.com).
