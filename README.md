@@ -4,7 +4,7 @@ Turn a **\$15 Raspberry Pi Zero 2 W** (or Pi 4 / Pi 5) and a single USB cable in
 
 Control your transceiver, send/receive HF Winlink email & Radiograms, monitor 300-baud HF APRS packets, and run WSJT-X (FT8) or Fldigi + Flmsg directly from **Safari or Chrome on your phone, tablet, or laptop.**
 
-💖 **Support Development & Updates:** [Sponsor @KO4TRB on GitHub](https://github.com)
+💖 **Support Development & Updates:** [Sponsor @KO4TRB on GitHub](https://github.com/sponsors/KO4TRB)
 
 ---
 
@@ -23,7 +23,7 @@ Control your transceiver, send/receive HF Winlink email & Radiograms, monitor 30
 1. Flash a fresh **Raspberry Pi OS 64-bit Lite** microSD card and plug in your transceiver's USB CAT/Audio cable.
 2. Clone this repository and run the interactive installer:
    ```bash
-   git clone https://github.com
+   git clone https://github.com/KO4TRB/shackpi.git
    cd shackpi
    ./install.sh
    ```
@@ -32,4 +32,4 @@ Control your transceiver, send/receive HF Winlink email & Radiograms, monitor 30
 ---
 
 ## 73 de KO4TRB
-Questions, radio profiles, or feature requests? Open an issue or support the project via [GitHub Sponsors](https://github.com).
+Questions, radio profiles, or feature requests? Open an issue or support the project via [GitHub Sponsors](https://github.com/sponsors/KO4TRB).
