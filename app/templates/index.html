@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>ShackPi — {{ station.callsign }}</title>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 14px; }
+    h1 { font-size: 1.35rem; margin: 0 0 12px; color: #38bdf8; display: flex; justify-content: space-between; align-items: center; }
+    .card { background: #1e293b; border-radius: 12px; padding: 14px; margin-bottom: 12px; box-shadow: 0 2px 6px rgba(0,0,0,0.3); }
+    .card h2 { font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.06em; color: #94a3b8; margin: 0 0 10px; }
+    .vfo { font-size: 1.95rem; font-weight: 700; font-family: monospace; color: #4ade80; text-align: center; padding: 6px 0; background: #0f172a; border-radius: 8px; }
+    .vfo.offline { color: #f87171; font-size: 1.2rem; padding: 12px 0; }
+    .row { display: flex; gap: 6px; margin-top: 8px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 8px; }
+    button, .app-btn { padding: 10px 6px; border: none; border-radius: 8px; background: #334155; color: #fff; font-weight: 600; font-size: 0.85rem; cursor: pointer; text-align: center; text-decoration: none; }
+    button:active, .app-btn:active { background: #0284c7; }
+    .app-btn { flex: 1; background: #0369a1; font-size: 0.92rem; padding: 12px 8px; }
+    .app-btn.alt { background: #1d4ed8; }
+    .qsy-box { display: flex; gap: 6px; margin-top: 8px; }
+    input { flex: 1; padding: 10px; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: #fff; font-size: 1rem; font-family: monospace; }
+    .qsy-go { background: #15803d; padding: 10px 16px; }
+    .svc-row { display: flex; justify-content: space-between; align-items: center; padding: 7px 0; border-bottom: 1px solid #334155; }
+    .svc-row:last-child { border-bottom: none; }
+    .badge { padding: 2px 7px; border-radius: 6px; font-size: 0.72rem; font-weight: 700; margin-left: 6px; }
+    .on { background: #166534; color: #86efac; }
+    .off { background: #7f1d1d; color: #fca5a5; }
+    .stat { display: flex; justify-content: space-between; font-size: 0.88rem; padding: 4px 0; }
+    .log-box { background: #090d16; color: #38bdf8; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.78rem; line-height: 1.4; padding: 10px; border-radius: 8px; height: 190px; overflow-y: auto; white-space: pre-wrap; word-break: break-word; border: 1px solid #334155; }
+  </style>
+</head>
+<body>
+  <h1><span>ShackPi — {{ station.rig_name }}</span><span>{{ station.callsign }}</span></h1>
+  <div class="card">
+    <h2>Quick Launch</h2>
+    <div class="row" style="margin-top:0;">
+      <a id="link-pat" class="app-btn" target="_blank">Pat Winlink (:8080)</a>
+      <a id="link-ardop" class="app-btn alt" target="_blank">ARDOP Waterfall (:8514)</a>
+    </div>
+    <div class="row">
+      <button class="app-btn" style="background:#0f766e;" onclick="launchGui('wsjtx')">WSJT-X Web GUI</button>
+      <button class="app-btn" style="background:#6d28d9;" onclick="launchGui('fldigi')">Fldigi + Flmsg Web</button>
+    </div>
+    <div class="row">
+      <button class="app-btn" style="background:#991b1b; padding:9px;" onclick="stopGui()">Stop GUI Apps (Free RAM)</button>
+    </div>
+  </div>
+  <div class="card">
+    <h2>VFO &amp; Rig Control</h2>
+    <div id="vfo" class="vfo offline">RIGCTLD OFFLINE</div>
+    <div class="grid-4">
+      <button onclick="stepFreq(-1000)">-1 kHz</button>
+      <button onclick="stepFreq(-100)">-100 Hz</button>
+      <button onclick="stepFreq(100)">+100 Hz</button>
+      <button onclick="stepFreq(1000)">+1 kHz</button>
+    </div>
+    <form class="qsy-box" onsubmit="manualQsy(event)">
+      <input id="qsy-input" type="number" step="0.0001" placeholder="Freq in MHz (e.g. 7.074)">
+      <button type="submit" class="qsy-go">QSY</button>
+    </form>
+    <div class="grid-4">
+      <button onclick="setMode('PKTUSB')">DATA-U</button>
+      <button onclick="setMode('USB')">USB</button>
+      <button onclick="setMode('LSB')">LSB</button>
+      <button onclick="setMode('CW')">CW</button>
+    </div>
+    <div class="grid-4">
+      <button onclick="setPreset(3589000, 'PKTUSB')">80m WL</button>
+      <button onclick="setPreset(7102000, 'PKTUSB')">40m WL</button>
+      <button onclick="setPreset(14109000, 'PKTUSB')">20m WL</button>
+      <button onclick="setPreset(10147600, 'PKTUSB')">30m APRS</button>
+      <button onclick="setPreset(7074000, 'PKTUSB')">40m FT8</button>
+      <button onclick="setPreset(14074000, 'PKTUSB')">20m FT8</button>
+      <button onclick="setPreset(21074000, 'PKTUSB')">15m FT8</button>
+      <button onclick="setPreset(7104000, 'PKTUSB')">40m PKT</button>
+    </div>
+  </div>
+  <div class="card">
+    <h2>Services</h2>
+    <div id="services"></div>
+  </div>
+  <div class="card">
+    <h2>Direwolf Live Packet Monitor</h2>
+    <div id="dw-logs" class="log-box">Waiting for Direwolf logs...</div>
+  </div>
+  <div class="card">
+    <h2>System Health</h2>
+    <div class="stat"><span>CPU Temp</span><strong id="temp">--</strong></div>
+    <div class="stat"><span>CPU Load</span><strong id="cpu">--</strong></div>
+    <div class="stat"><span>Memory</span><strong id="ram">--</strong></div>
+  </div>
+  <script>
+    const host = window.location.hostname;
+    document.getElementById('link-pat').href = `http://${host}:8080`;
+    document.getElementById('link-ardop').href = `http://${host}:8514`;
+    async function refresh() {
+      try {
+        const res = await fetch('/api/status');
+        const d = await res.json();
+        document.getElementById('temp').textContent = d.temp;
+        document.getElementById('cpu').textContent = d.cpu;
+        document.getElementById('ram').textContent = d.ram;
+        const vfo = document.getElementById('vfo');
+        if (d.rig_online) { vfo.className = 'vfo'; vfo.textContent = (d.freq / 1000000).toFixed(6) + ' MHz (' + d.mode + ')'; }
+        else { vfo.className = 'vfo offline'; vfo.textContent = 'RIGCTLD OFFLINE'; }
+        const svcDiv = document.getElementById('services');
+        svcDiv.innerHTML = '';
+        for (const [name, active] of Object.entries(d.services)) {
+          svcDiv.innerHTML += `<div class="svc-row"><div><strong>${name}</strong><span class="badge ${active ? 'on' : 'off'}">${active ? 'RUNNING' : 'STOPPED'}</span></div><div style="display:flex;gap:6px;"><button onclick="svc('${name}','start')" style="padding:6px 10px;">Start</button><button onclick="svc('${name}','stop')" style="padding:6px 10px;">Stop</button></div></div>`;
+        }
+      } catch (e) {}
+    }
+    async function refreshLogs() {
+      try {
+        const res = await fetch('/api/logs/direwolf');
+        const d = await res.json();
+        const box = document.getElementById('dw-logs');
+        const atBottom = box.scrollHeight - box.scrollTop <= box.clientHeight + 30;
+        box.textContent = d.logs;
+        if (atBottom) box.scrollTop = box.scrollHeight;
+      } catch (e) {}
+    }
+    async function launchGui(app) {
+      await fetch('/api/launch/' + app, { method: 'POST' });
+      setTimeout(refresh, 1000);
+      window.open(`http://${window.location.hostname}:6080/vnc.html?autoconnect=true&resize=scale`, '_blank');
+    }
+    async function stopGui() {
+      await fetch('/api/launch/stop', { method: 'POST' });
+      setTimeout(refresh, 800);
+    }
+    async function stepFreq(hz) { await fetch('/api/rig', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({step: hz}) }); refresh(); }
+    async function setMode(m) { await fetch('/api/rig', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({mode: m}) }); refresh(); }
+    async function setPreset(f, m) { await fetch('/api/rig', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({freq: f, mode: m}) }); refresh(); }
+    async function manualQsy(e) { e.preventDefault(); const val = parseFloat(document.getElementById('qsy-input').value); if (!isNaN(val) && val > 0) { await fetch('/api/rig', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({freq: Math.round(val * 1000000)}) }); document.getElementById('qsy-input').value = ''; refresh(); } }
+    async function svc(service, action) { await fetch('/api/service', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({service, action}) }); setTimeout(() => { refresh(); refreshLogs(); }, 800); }
+    refresh(); refreshLogs(); setInterval(refresh, 5000); setInterval(refreshLogs, 3000);
+  </script>
+</body>
+</html>
