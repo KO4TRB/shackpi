@@ -21,8 +21,9 @@ Control your transceiver, send/receive HF Winlink email & Radiograms, monitor 30
 ## 🚀 Quick Install (Raspberry Pi OS 64-bit Lite)
 
 1. Flash a fresh **Raspberry Pi OS 64-bit Lite** microSD card and plug in your transceiver's USB CAT/Audio cable.
-2. Clone this repository and run the interactive installer:
+2. Install `git`, clone this repository, and run the interactive installer:
    ```bash
+   sudo apt update && sudo apt install -y git
    git clone https://github.com/KO4TRB/shackpi.git
    cd shackpi
    ./install.sh
