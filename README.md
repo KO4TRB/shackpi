@@ -18,6 +18,12 @@ Control your transceiver, send/receive HF Winlink email & Radiograms, monitor 30
 
 ---
 
+## 🔌 Hardware Note (Pi Zero 2 W + IC-7300)
+
+* **Use an Externally Powered USB 2.0 Hub:** When running ShackPi on a **Raspberry Pi Zero 2 W** (or Pi 3) with an **Icom IC-7300**, connect the radio through an **externally powered USB 2.0 hub** rather than a passive OTG adapter. This prevents the Zero 2 W's `dwc_otg` controller from dropping the internal USB hub (`usb_set_interface failed (-110)` / `cp210x status: -71`) during full-power ARDOP/Winlink transmissions.
+
+---
+
 ## 🚀 Quick Install (Raspberry Pi OS 64-bit Lite)
 
 1. Flash a fresh **Raspberry Pi OS 64-bit Lite** microSD card and plug in your transceiver's USB CAT/Audio cable.

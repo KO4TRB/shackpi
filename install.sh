@@ -23,6 +23,11 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 echo "=== 1. Configuring USB, Swap & System Dependencies ==="
 if grep -q "Raspberry Pi Zero 2" /proc/device-tree/model 2>/dev/null; then
   grep -q "dtoverlay=dwc2" /boot/firmware/config.txt || echo "dtoverlay=dwc2,dr_mode=host" | sudo tee -a /boot/firmware/config.txt
+  echo "NOTE: On Pi Zero 2 W + IC-7300, use an externally powered USB 2.0 hub to prevent dwc_otg USB resets during TX."
+fi
+
+if [ -f /boot/firmware/cmdline.txt ] && ! grep -q "usbcore.autosuspend=-1" /boot/firmware/cmdline.txt; then
+  sudo sed -i 's/$/ usbcore.autosuspend=-1/' /boot/firmware/cmdline.txt
 fi
 
 sudo apt update && sudo apt full-upgrade -y
