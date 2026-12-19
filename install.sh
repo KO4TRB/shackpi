@@ -186,7 +186,7 @@ After=network.target rigctld.service
 
 [Service]
 User=$PI_USER
-ExecStart=/usr/local/bin/ardopcf 8515 shackrig shackrig -p RIG:2:127.0.0.1:4532
+ExecStart=/usr/local/bin/ardopcf -G 8514 8515 shackrig shackrig -p RIG:2:127.0.0.1:4532
 Restart=on-failure
 RestartSec=3
 
@@ -235,7 +235,7 @@ After=network.target
 Type=forking
 User=$PI_USER
 ExecStartPre=-/usr/bin/vncserver -kill :1
-ExecStart=/usr/bin/vncserver :1 -geometry 1024x600 -depth 16 -localhost yes
+ExecStart=/usr/bin/vncserver :1 -geometry 1440x900 -depth 16 -localhost yes
 ExecStartPost=/bin/sh -c '/usr/bin/websockify --web=/usr/share/novnc/ 6080 localhost:5901 >/dev/null 2>&1 &'
 ExecStop=/usr/bin/vncserver -kill :1
 Restart=on-failure
