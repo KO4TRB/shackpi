@@ -15,9 +15,9 @@ def get_station_info():
 
 def send_rigctl(cmd):
     try:
-        with socket.create_connection((RIGCTLD_HOST, RIGCTLD_PORT), timeout=1.5) as s:
-            s.sendall((cmd + "\n").encode())
-            return s.recv(1024).decode().strip()
+        res = subprocess.run(["rigctl", "-m", "2", "-r", f"{RIGCTLD_HOST}:{RIGCTLD_PORT}"] + cmd.split(), capture_output=True, text=True, timeout=4)
+        lines = [l.strip() for l in res.stdout.splitlines() if l.strip() and not l.startswith("rigctld:")]
+        return "\n".join(lines) if res.returncode == 0 and lines else None
     except Exception:
         return None
 
