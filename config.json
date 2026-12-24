@@ -1,0 +1,22 @@
+{
+  "callsign": "KO4TRB",
+  "default_park": "US-1892",
+  "active_profile": "digirig_lite",
+  "profiles": {
+    "ic7300": {
+      "name": "Icom IC-7300",
+      "protocol": "icom",
+      "civ_addr": "94",
+      "port": "/dev/rig_ic7300",
+      "baud": 115200,
+      "ptt_mode": "civ"
+    },
+    "digirig_lite": {
+      "name": "Digirig Lite (VHF/UHF)",
+      "protocol": "cm108",
+      "port": "/dev/rig_digirig_lite",
+      "baud": 0,
+      "ptt_mode": "cm108"
+    }
+  }
+}

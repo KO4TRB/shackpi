@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ShackPi — {{ config.callsign }}</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 14px; }
+    .card { background: #1e293b; border-radius: 12px; padding: 14px; margin-bottom: 12px; border: 1px solid #334155; }
+    .header { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .badge { padding: 4px 10px; border-radius: 999px; font-size: 0.8rem; font-weight: bold; }
+    .online { background: #166534; color: #86efac; }
+    .offline { background: #991b1b; color: #fca5a5; }
+    .vfo { font-size: 2.1rem; font-weight: 800; font-family: monospace; color: #38bdf8; margin: 6px 0; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; }
+    button { background: #334155; color: #f8fafc; border: none; padding: 11px; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 0.9rem; }
+    button:active { transform: scale(0.98); }
+    button.active { background: #0284c7; }
+    button.running { background: #15803d; border: 1px solid #4ade80; }
+    button.start-btn { background: #16a34a; width: 100%; font-size: 1rem; margin-top: 10px; }
+    button.stop-btn { background: #b91c1c; width: 100%; font-size: 1rem; margin-top: 10px; }
+    button.ptt { background: #dc2626; grid-column: span 2; }
+    .meta { font-size: 0.8rem; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.04em; }
+    /* Classic Direwolf White Console */
+    #dw-console {
+      background: #ffffff;
+      color: #111827;
+      font-family: "DejaVu Sans Mono", Consolas, monospace;
+      font-size: 0.82rem;
+      line-height: 1.35;
+      padding: 10px;
+      border-radius: 8px;
+      height: 220px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+      margin-top: 8px;
+      border: 2px solid #475569;
+    }
+    .dw-red { color: #dc2626; font-weight: bold; }
+    .dw-green { color: #15803d; font-weight: bold; }
+    .dw-blue { color: #1d4ed8; font-weight: bold; }
+    .dw-magenta { color: #a21caf; font-weight: bold; }
+    .dw-brown { color: #92400e; }
+  </style>
+</head>
+<body>
+  <div class="card header">
+    <div>
+      <strong>{{ config.callsign }} ShackPi</strong>
+      <div class="meta" id="sys-meta">CPU: -- | RAM: -- | Temp: --</div>
+    </div>
+    <span id="rig-badge" class="badge offline">STOPPED</span>
+  </div>
+
+  <div class="card">
+    <div class="meta">ACTIVE RIG PROFILE</div>
+    <div class="grid" style="margin-top:8px;">
+      {% for key, prof in config.profiles.items() %}
+      <button id="prof-{{ key }}" onclick="setProfile('{{ key }}')">{{ prof.name }}</button>
+      {% endfor %}
+    </div>
+    <button id="power-btn" class="start-btn" onclick="toggleRig()">START RIG</button>
+  </div>
+
+  <div class="card">
+    <div class="meta">2M / VHF DIGITAL SUITE (DIGIRIG LITE)</div>
+    <div class="grid" style="margin-top:8px;">
+      <button id="app-direwolf" onclick="toggleApp('direwolf')">Direwolf TNC</button>
+      <button id="app-packetsms" onclick="toggleApp('packetsms')">PacketSMS</button>
+      <button onclick="window.open('http://' + location.hostname + ':5050', '_blank')">Open PacketSMS</button>
+      <button id="app-pat" onclick="toggleApp('pat')">Pat Winlink</button>
+      <button onclick="window.open('http://' + location.hostname + ':8080', '_blank')">Open Winlink</button>
+      <button id="app-qsstv" onclick="toggleApp('qsstv')">QSSTV (2m SSTV)</button>
+      <button id="app-fldigi" onclick="toggleApp('fldigi')">Fldigi (NBEMS)</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <div class="meta">CLASSIC DIREWOLF TNC CONSOLE</div>
+      <button style="padding:4px 10px; font-size:0.75rem;" onclick="toggleApp('direwolf')">Restart Direwolf</button>
+    </div>
+    <div id="dw-console">Waiting for Direwolf output...</div>
+  </div>
+
+  <div class="card">
+    <div class="meta">HF / VFO A &amp; MODE</div>
+    <div class="vfo" id="vfo-display">0.000.00 MHz</div>
+    <div class="meta" id="mode-display" style="margin-bottom:10px;">MODE: STOPPED</div>
+    <div class="grid">
+      <button onclick="tune(7032000, 'CW')">40m CW</button>
+      <button onclick="tune(7074000, 'DATA-U')">40m FT8</button>
+      <button onclick="tune(14062000, 'CW')">20m CW</button>
+      <button onclick="tune(14074000, 'DATA-U')">20m FT8</button>
+      <button onclick="tune(14285000, 'USB')">20m SSB</button>
+      <button onclick="tune(146520000, 'FM')">2m Call</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="meta">QUICK MODE &amp; PTT</div>
+    <div class="grid" style="margin-top:8px;">
+      <button onclick="setMode('CW')">CW</button>
+      <button onclick="setMode('USB')">USB</button>
+      <button onclick="setMode('LSB')">LSB</button>
+      <button onclick="setMode('DATA-U')">DATA-U</button>
+      <button class="ptt" onmousedown="setPtt(true)" onmouseup="setPtt(false)" ontouchstart="setPtt(true)" ontouchend="setPtt(false)">HOLD TO PTT</button>
+    </div>
+  </div>
+
+  <script>
+    let isRunning = false, appStates = {}, lastLog = "";
+    const post = (u, b) => fetch(u, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(b)});
+    const fmtFreq = hz => hz ? (hz / 1000000).toFixed(5) + " MHz" : "0.000.00 MHz";
+
+    function ansiToHtml(txt) {
+      return txt.split("\n").map(line => {
+        let s = line.replace(/\x1b\[[0-9;]*m/g, "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+        if (/^\[0[LHM]\]/.test(s) || /ERROR|Transmit|PTT/i.test(s)) return `<span class="dw-red">${s}</span>`;
+        if (/^Digipeater|^\[0\.\d+\]/.test(s)) return `<span class="dw-green">${s}</span>`;
+        if (/^(APRS|Position|Weather|Telemetry|Object|Mic-E|UNKNOWN)/i.test(s)) return `<span class="dw-blue">${s}</span>`;
+        if (/^(N \d|W \d|S \d|E \d|wind|speed|course|alt)/i.test(s)) return `<span class="dw-brown">${s}</span>`;
+        return s;
+      }).join("\n");
+    }
+
+    async function refresh() {
+      try {
+        const d = await (await fetch('/api/status')).json();
+        isRunning = d.rig_enabled;
+        appStates = d.apps || {};
+        document.getElementById('sys-meta').textContent = `CPU: ${d.cpu} | RAM: ${d.ram} | Temp: ${d.temp}`;
+        const badge = document.getElementById('rig-badge'), pwr = document.getElementById('power-btn');
+        badge.textContent = !isRunning ? 'STOPPED' : (d.rig.online ? 'ONLINE' : 'CONNECTING...');
+        badge.className = 'badge ' + (isRunning && d.rig.online ? 'online' : 'offline');
+        pwr.textContent = isRunning ? 'STOP RIG (RELEASE PORT)' : 'START RIG';
+        pwr.className = isRunning ? 'stop-btn' : 'start-btn';
+        for (const [k, r] of Object.entries(appStates)) {
+          const btn = document.getElementById('app-' + k);
+          if (btn) btn.classList.toggle('running', r);
+        }
+        document.getElementById('vfo-display').textContent = fmtFreq(d.rig.freq);
+        document.getElementById('mode-display').textContent = 'MODE: ' + d.rig.mode;
+        document.querySelectorAll('[id^="prof-"]').forEach(b => b.classList.remove('active'));
+        document.getElementById('prof-' + d.active_profile)?.classList.add('active');
+
+        const logRes = await (await fetch('/api/direwolf/log')).json();
+        if (logRes.log && logRes.log !== lastLog) {
+          lastLog = logRes.log;
+          const box = document.getElementById('dw-console');
+          box.innerHTML = ansiToHtml(logRes.log);
+          box.scrollTop = box.scrollHeight;
+        }
+      } catch (e) {}
+    }
+
+    const toggleApp = async app => { await post('/api/app', {app, action: appStates[app] ? 'stop' : 'start'}); setTimeout(refresh, 400); };
+    const toggleRig = async () => { await post('/api/rig/toggle', {action: isRunning ? 'stop' : 'start'}); refresh(); };
+    const setProfile = async profile => { await post('/api/profile', {profile}); refresh(); };
+    const tune = async (freq, mode) => { await post('/api/tune', {freq, mode}); refresh(); };
+    const setMode = async mode => { await post('/api/tune', {mode}); refresh(); };
+    const setPtt = async tx => { await post('/api/ptt', {tx}); };
+
+    setInterval(refresh, 1500);
+    refresh();
+  </script>
+</body>
+</html>
