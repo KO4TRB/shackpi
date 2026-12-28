@@ -14,8 +14,9 @@ A lightweight, touch-friendly Raspberry Pi web dashboard and direct hardware rig
 
 ## Quick Install
 ```bash
-git clone https://github.com
+git clone https://github.com/KO4TRB/shackpi.git
 cd shackpi
+chmod +x install.sh
 ./install.sh
 ```
 Open `http://127.0.0.1:5000` (or `http://<pi-ip>:5000` from your phone/tablet).
